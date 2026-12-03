@@ -1,0 +1,74 @@
+<resources>
+    <string name="app_name">Sacred Earth</string>
+    <string name="default_seeker_name">Sacred Seeker</string>
+    <string name="default_spirit_focus">Gratitude &amp; Grounding</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_subtitle">Traditional guided chants, mindful breathwork, and daily spiritual reflections.</string>
+    <string name="auth_feature_chants_title">Traditional Guided Chants</string>
+    <string name="auth_feature_chants_desc">Rhythmic frame-drum heartbeat, cedar drone, and guided vocable cadences.</string>
+    <string name="auth_feature_wisdom_title">Daily Wisdom &amp; Deep Contemplation</string>
+    <string name="auth_feature_wisdom_desc">Teachings of the Four Directions paired with deep spiritual inquiry.</string>
+    <string name="auth_feature_journal_title">Personal Reflection Journal</string>
+    <string name="auth_feature_journal_desc">Save your meditations, gratitude intentions, and sacred reflections.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+
+    <!-- Navigation -->
+    <string name="nav_sanctuary">Sanctuary</string>
+    <string name="nav_chants">Chants</string>
+    <string name="nav_wisdom">Wisdom</string>
+    <string name="nav_journal">Journal</string>
+
+    <!-- Sanctuary Home -->
+    <string name="sanctuary_greeting">Peace to you, %1$s</string>
+    <string name="today_wisdom_label">Today\'s Wisdom</string>
+    <string name="featured_chant_label">Guided Chant Circle</string>
+    <string name="four_directions_title">Walk the Four Directions</string>
+    <string name="action_journal">Journal</string>
+    <string name="action_contemplate">Contemplate</string>
+    <string name="action_begin_chant">Begin Chant</string>
+    <string name="action_all_chants">All Chants</string>
+
+    <!-- Chants -->
+    <string name="chants_screen_title">Guided Chants</string>
+    <string name="chants_screen_subtitle">Enter a breathing circle with heartbeat drum &amp; cedar drone.</string>
+    <string name="no_favorite_chants">Tap the heart on any chant to keep it close.</string>
+    <string name="action_complete_chant">Complete &amp; Offer Gratitude</string>
+    <string name="action_return_to_circle">Return to Chant Circle</string>
+
+    <!-- Wisdom -->
+    <string name="wisdom_screen_title">Daily Wisdom</string>
+    <string name="wisdom_screen_subtitle">Four Directions teachings &amp; deep spiritual contemplation.</string>
+    <string name="deep_contemplation_title">Deep Contemplation</string>
+    <string name="deep_contemplation_subtitle">Ask a thoughtful spiritual or mindfulness question for unhurried reflection.</string>
+    <string name="contemplation_input_label">What rests on your heart today?</string>
+    <string name="contemplation_input_placeholder">Ask about stillness, gratitude, forgiveness, or walking in balance...</string>
+    <string name="action_seek_wisdom">Seek Reflection</string>
+    <string name="contemplation_thinking_status">Reflecting deeply in stillness…</string>
+    <string name="action_save_to_journal">Save Reflection to Journal</string>
+    <string name="daily_teachings_deck_title">Teachings &amp; Reflections</string>
+
+    <!-- Journal & Profile -->
+    <string name="journal_screen_title">Reflection Journal</string>
+    <string name="journal_empty_title">Your sacred journal awaits</string>
+    <string name="journal_empty_subtitle">Tap + to record a gratitude note or reflection from your meditation.</string>
+    <string name="recent_chants_title">Recent Chant Circles</string>
+    <string name="action_edit_intention">Edit Intention</string>
+    <string name="journal_ai_insight_label">Deep Contemplation Insight</string>
+    <string name="action_deepen_reflection">Deepen Reflection</string>
+    <string name="dialog_new_reflection">New Reflection</string>
+    <string name="dialog_edit_reflection">Edit Reflection</string>
+    <string name="dialog_sanctuary_intention">Sanctuary Intention</string>
+    <string name="label_reflection_title">Title</string>
+    <string name="label_reflection_body">Your reflection</string>
+    <string name="label_display_name">Sanctuary Name</string>
+    <string name="label_spirit_focus">Current Spiritual Intention</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_sanctuary_portrait">Peaceful meditation portrait</string>
+    <string name="cd_back_to_chants">Return to chants list</string>
+    <string name="cd_new_reflection">Write a new journal reflection</string>
+    <string name="cd_sign_out">Sign out</string>
+</resources>

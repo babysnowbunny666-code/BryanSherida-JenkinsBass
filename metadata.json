@@ -1,0 +1,6 @@
+{
+  "name": "Sacred Earth",
+  "description": "A Native American spiritually focused meditation app featuring traditional guided chants, rhythmic breathwork, daily wisdom reflections, and deep contemplation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

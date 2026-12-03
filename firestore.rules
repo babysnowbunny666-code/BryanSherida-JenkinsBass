@@ -1,0 +1,133 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDirection(direction) {
+      return direction is string && direction in ['EAST', 'SOUTH', 'WEST', 'NORTH', 'CENTER'];
+    }
+
+    // --- Domain Validation Helpers ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('spiritFocus' in data) || (data.spiritFocus is string && data.spiritFocus.size() <= 100)) &&
+             data.totalMeditationMinutes is int && data.totalMeditationMinutes >= 0 && data.totalMeditationMinutes <= 1000000 &&
+             data.sessionsCompleted is int && data.sessionsCompleted >= 0 && data.sessionsCompleted <= 100000 &&
+             data.favoriteChantIds is list && data.favoriteChantIds.size() <= 20 &&
+             (data.favoriteChantIds.size() == 0 || data.favoriteChantIds[0] is string) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             (!('updatedAt' in data) || (data.updatedAt is timestamp && data.updatedAt <= request.time));
+    }
+
+    function isValidJournalEntry(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.reflectionText is string && data.reflectionText.size() >= 1 && data.reflectionText.size() <= 4000 &&
+             isValidDirection(data.direction) &&
+             (!('wisdomPrompt' in data) || (data.wisdomPrompt is string && data.wisdomPrompt.size() <= 500)) &&
+             (!('aiInsight' in data) || (data.aiInsight is string && data.aiInsight.size() <= 8000)) &&
+             (!('chantId' in data) || (data.chantId is string && data.chantId.size() <= 80)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             (!('updatedAt' in data) || (data.updatedAt is timestamp && data.updatedAt <= request.time));
+    }
+
+    function isValidMeditationLog(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.chantId is string && data.chantId.size() >= 1 && data.chantId.size() <= 80 &&
+             data.chantTitle is string && data.chantTitle.size() >= 1 && data.chantTitle.size() <= 120 &&
+             data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 240 &&
+             isValidDirection(data.direction) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'totalMeditationMinutes', 'sessionsCompleted', 'favoriteChantIds', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'spiritFocus', 'totalMeditationMinutes', 'sessionsCompleted', 'favoriteChantIds', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Action: Update display name or spiritual focus
+                         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'spiritFocus', 'updatedAt']) ||
+                         // Action: Toggle favorite chants
+                         incoming().diff(existing()).affectedKeys().hasOnly(['favoriteChantIds', 'updatedAt']) ||
+                         // Action: Record meditation completion stats
+                         incoming().diff(existing()).affectedKeys().hasOnly(['totalMeditationMinutes', 'sessionsCompleted', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /journalEntries/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'reflectionText', 'direction', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'reflectionText', 'direction', 'wisdomPrompt', 'aiInsight', 'chantId', 'createdAt', 'updatedAt']) &&
+                         isValidJournalEntry(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         isValidJournalEntry(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt && (
+                           // Action: Edit reflection title, body, direction, or prompt
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'reflectionText', 'direction', 'wisdomPrompt', 'updatedAt']) ||
+                           // Action: Attach or refresh AI deep contemplation insight
+                           incoming().diff(existing()).affectedKeys().hasOnly(['aiInsight', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /meditationLogs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll(['userId', 'chantId', 'chantTitle', 'durationMinutes', 'direction', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'chantId', 'chantTitle', 'durationMinutes', 'direction', 'createdAt']) &&
+                         isValidMeditationLog(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+    }
+  }
+}
